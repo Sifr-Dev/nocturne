@@ -71,16 +71,20 @@ is needed: `zig build` fetches the pinned package.
 ## Phantom dependency
 
 Phantom is a build-time Zig package, not a sibling checkout and not a runtime.
-`build.zig.zon` pins the released tarball:
+`build.zig.zon` pins the released commit:
 
 ```zig
 .phantom = .{
-    .url = "https://github.com/Sifr-Dev/Phantom/archive/cfc3684d99c967220ff4cf9d0cdb9874833bc878.tar.gz",
+    .url = "git+https://github.com/Sifr-Dev/Phantom#cfc3684d99c967220ff4cf9d0cdb9874833bc878",
     .hash = "phantom-0.2.0-MNCQvL0SEQC4TRxD0xep3cPDqch8lXQxxq7cygW6dH9G",
 },
 ```
 
-and `build.zig` consumes it through the package graph:
+The `git+https` form is deliberate: a checkout puts `build.zig.zon` at the package
+root, whereas a GitHub `archive/<sha>.tar.gz` download wraps everything in a
+`Phantom-<sha>/` directory, which Zig treats as a package without a manifest.
+
+`build.zig` consumes the dependency through the package graph:
 
 ```zig
 const phantom = b.dependency("phantom", .{ .target = target, .optimize = optimize });
