@@ -151,7 +151,7 @@ fn readU16LE(b: []const u8) u16 {
 
 fn scratchPath(alloc: std.mem.Allocator, name: []const u8) ![]u8 {
     const pid = std.os.linux.getpid();
-    return std.fmt.allocPrint(alloc, "/tmp/cipher-{d}-{s}", .{ pid, name });
+    return std.fmt.allocPrint(alloc, "/tmp/phantom-{d}-{s}", .{ pid, name });
 }
 
 test "wav write/read roundtrip 16-bit stereo" {

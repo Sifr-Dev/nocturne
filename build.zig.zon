@@ -3,10 +3,17 @@
     .version = "0.1.0",
     .fingerprint = 0x92bd5579586f1e49,
     .minimum_zig_version = "0.17.1",
+    .dependencies = .{
+        .phantom = .{
+            .url = "https://github.com/Sifr-Dev/Phantom/archive/cfc3684d99c967220ff4cf9d0cdb9874833bc878.tar.gz",
+            .hash = "phantom-0.2.0-MNCQvL0SEQC4TRxD0xep3cPDqch8lXQxxq7cygW6dH9G",
+        },
+    },
     .paths = .{
         "build.zig",
         "build.zig.zon",
         "src",
+        "tools",
         "README.md",
         "LICENSE",
     },

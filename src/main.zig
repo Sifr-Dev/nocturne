@@ -1,20 +1,21 @@
-//! nocturne — offline music player built on the Cipher framework.
+//! nocturne — offline music player built on the Phantom framework.
 //!
 //!   nocturne [library-dir] [--render-wav OUT.wav]
 //!
 //! From-zero FLAC decoder (bit-exact vs flac/ffmpeg), synced lyrics
 //! (LRC sidecar or embedded VORBIS LYRICS), M3U playlists, sample-exact
-//! crossfade, PulseAudio-simple playback via dlopen (server: PipeWire).
+//! crossfade, playback through the Phantom audio sink (Pulse/PipeWire, then ALSA).
 //! The UI is framework-native: library list, now-playing, progress,
 //! lyric pane with the active line highlighted, crossfade slider.
 //! Offline-only by design: no network is ever touched.
 const std = @import("std");
-const cipher = @import("cipher");
+const phantom = @import("phantom");
+const phantom_audio = @import("phantom-audio");
 const audio = @import("audio");
 const format = @import("format");
 
-const runtime = cipher.runtime;
-const input = cipher.input;
+const runtime = phantom.runtime;
+const input = phantom.input;
 
 const LYRIC_COLOR = 0xFFE8ECF4;
 const LYRIC_DIM = 0xFF8A93A6;
@@ -152,7 +153,7 @@ pub const App = struct {
     cur: ?LoadedTrack = null,
     nxt: ?LoadedTrack = null,
     pos_bytes: u64 = 0, // guarded by shared.mutex (audio thread mutates)
-    pulse_ok: bool = false,
+    audio_ok: bool = false,
     audio_started: bool = false,
     audio_thread: ?std.Thread = null,
     sel: i32 = 0,
@@ -217,16 +218,23 @@ pub const App = struct {
     }
 
     fn audioThreadMain(self: *App) void {
-        var pulse: ?audio.pulse.Pulse = null;
+        // Output goes through Phantom's audio sink: it picks the best real
+        // backend (Pulse/PipeWire first, then ALSA) and loads it with dlopen,
+        // so Nocturne still links no audio library and ships standalone.
+        var sink: ?phantom_audio.sink.Sink = null;
         // Every loaded track is already in the playback format, so the stream
         // never needs to change format between tracks or during a crossfade.
         const target = format.output_format.playback_format;
-        pulse = audio.pulse.Pulse.open(target.sample_rate, target.channels) catch |err| blk: {
-            std.debug.print("NOCTURNE_AUDIO_FALLBACK reason=pulse_open_failed err={s}\n", .{@errorName(err)});
+        sink = phantom_audio.sink.open(self.alloc, .{
+            .rate = target.sample_rate,
+            .channels = target.channels,
+            .format = .s16le,
+        }) catch |err| blk: {
+            std.debug.print("NOCTURNE_AUDIO_FALLBACK reason=sink_open_failed err={s}\n", .{@errorName(err)});
             break :blk null;
         };
-        self.pulse_ok = pulse != null;
-        if (pulse == null) std.debug.print("NOCTURNE_AUDIO_FALLBACK reason=pulse_open_failed\n", .{});
+        self.audio_ok = sink != null;
+        if (sink == null) std.debug.print("NOCTURNE_AUDIO_FALLBACK reason=sink_open_failed\n", .{});
         const CHUNK_FRAMES: usize = 1024;
         var mixbuf: [CHUNK_FRAMES * 2 * 2]u8 = undefined; // s16 stereo chunk (max)
         while (!self.shared.quit.load(.acquire)) {
@@ -284,8 +292,8 @@ pub const App = struct {
                 }
             }
             const out_bytes: usize = @intCast(want_frames * bytes_per_frame);
-            if (pulse) |p| {
-                p.write(mixbuf[0..out_bytes]) catch {};
+            if (sink) |*s| {
+                s.write(mixbuf[0..out_bytes]) catch {};
             }
             self.shared.frames_played.store(pos_frames + want_frames, .release);
             self.pos_bytes += want_frames * bytes_per_frame;
@@ -320,9 +328,9 @@ pub const App = struct {
             var ts = std.os.linux.timespec{ .sec = 0, .nsec = 1 * 1_000_000 };
             _ = std.os.linux.nanosleep(&ts, null);
         }
-        if (pulse) |*p| {
-            p.drain();
-            p.deinit();
+        if (sink) |*s| {
+            s.drain();
+            s.close();
         }
     }
 
@@ -374,11 +382,11 @@ pub const App = struct {
 
         // ---- library column ----
         try u.panel(.{ .fixed = 400 }, .{ .grow = 1.0 }, 14, 6);
-        try u.label("nocturne — offline library", cipher.ui.COLOR_TEXT);
+        try u.label("nocturne — offline library", phantom.ui.COLOR_TEXT);
         var items: [512][]const u8 = undefined;
         const n_items = @min(self.tracks.len, 512);
         for (self.tracks[0..n_items], 0..) |t, i| items[i] = t.display;
-        try cipher.widgets.listView(u, 372, 24, items[0..n_items], &self.sel);
+        try phantom.widgets.listView(u, 372, 24, items[0..n_items], &self.sel);
         u.endPanel();
 
         // ---- now playing column ----
@@ -388,9 +396,9 @@ pub const App = struct {
         const total_s: f64 = @as(f64, @floatFromInt(self.totalFrames())) / @as(f64, @floatFromInt(if (self.cur) |c| c.rate else 44100));
         const cur_s: f64 = @as(f64, @floatFromInt(self.posFrames())) / @as(f64, @floatFromInt(if (self.cur) |c| c.rate else 44100));
         const ts = std.fmt.bufPrint(&lbuf, "{d:02.0}:{d:02.0} / {d:02.0}:{d:02.0}   track {d}/{d}", .{ @floor(cur_s) / 60, @mod(@floor(cur_s), 60), @floor(total_s) / 60, @mod(@floor(total_s), 60), self.cur_idx + 1, self.tracks.len }) catch "";
-        try u.label(ts, cipher.ui.COLOR_TEXT_DIM);
+        try u.label(ts, phantom.ui.COLOR_TEXT_DIM);
         const frac: f32 = if (self.totalFrames() > 0) @as(f32, @floatFromInt(self.posFrames())) / @as(f32, @floatFromInt(self.totalFrames())) else 0;
-        try cipher.widgets.progress(u, 560, frac);
+        try phantom.widgets.progress(u, 560, frac);
 
         // transport buttons
         const prev_w = try u.button("prev");
@@ -403,21 +411,21 @@ pub const App = struct {
             self.shared.playing = !self.shared.playing;
             self.shared.mutex.unlock();
         }
-        try u.label("volume", cipher.ui.COLOR_TEXT_DIM);
+        try u.label("volume", phantom.ui.COLOR_TEXT_DIM);
         var vol_slider: f32 = self.shared.volume * 10.0;
-        try cipher.widgets.slider(u, 560, 0, 10, &vol_slider);
+        try phantom.widgets.slider(u, 560, 0, 10, &vol_slider);
         self.shared.volume = vol_slider / 10.0;
         var vbuf: [32]u8 = undefined;
         const vs = std.fmt.bufPrint(&vbuf, "{d:.0}%", .{self.shared.volume * 100.0}) catch "";
-        try u.label(vs, cipher.ui.COLOR_TEXT_DIM);
+        try u.label(vs, phantom.ui.COLOR_TEXT_DIM);
         // context menu (declared after everything else so it paints on top)
-        const menu_anchor = cipher.layout.Rect{ .x = 0, .y = 0, .w = @floatFromInt(rt.width), .h = @floatFromInt(rt.height) };
-        const menu_items = [_]cipher.widgets.MenuItem{
+        const menu_anchor = phantom.layout.Rect{ .x = 0, .y = 0, .w = @floatFromInt(rt.width), .h = @floatFromInt(rt.height) };
+        const menu_items = [_]phantom.widgets.MenuItem{
             .{ .label = if (self.shared.playing) "pause" else "play" },
             .{ .label = "next track" },
             .{ .label = "previous track" },
         };
-        if (try cipher.widgets.contextMenu(u, menu_anchor, &menu_items)) |choice| {
+        if (try phantom.widgets.contextMenu(u, menu_anchor, &menu_items)) |choice| {
             switch (choice) {
                 0 => {
                     lockSpin(&self.shared.mutex);
@@ -429,11 +437,11 @@ pub const App = struct {
                 else => {},
             }
         }
-        try u.label("crossfade", cipher.ui.COLOR_TEXT_DIM);
-        try cipher.widgets.slider(u, 560, 0, 10, &self.crossfade_s);
+        try u.label("crossfade", phantom.ui.COLOR_TEXT_DIM);
+        try phantom.widgets.slider(u, 560, 0, 10, &self.crossfade_s);
         var cbuf: [32]u8 = undefined;
         const cs = std.fmt.bufPrint(&cbuf, "{d:.1}s", .{self.crossfade_s}) catch "";
-        try u.label(cs, cipher.ui.COLOR_TEXT_DIM);
+        try u.label(cs, phantom.ui.COLOR_TEXT_DIM);
 
         // ---- synced lyrics ----
         try u.spacer(8);
