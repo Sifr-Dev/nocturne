@@ -3,16 +3,20 @@ const std = @import("std");
 pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
-    const framework = b.option([]const u8, "cipher-root", "Cipher framework checkout") orelse "../Cipher";
     const music_dir = b.option([]const u8, "music-dir", "Collection directory for probe/verify") orelse "/home/sifr/Music";
 
-    const cipher = b.createModule(.{
-        .root_source_file = .{ .cwd_relative = b.fmt("{s}/src/cipher.zig", .{framework}) },
-        .target = target,
-        .optimize = optimize,
-    });
-    cipher.link_libc = true;
-    cipher.addAnonymousImport("resources", .{ .root_source_file = .{ .cwd_relative = b.fmt("{s}/resources.zig", .{framework}) } });
+    // Phantom is a build-time package dependency declared in build.zig.zon.
+    // The framework modules are compiled into nocturne; there is no Phantom
+    // runtime, daemon, or installed filesystem tree.
+    //
+    // Phantom exposes three modules:
+    //   phantom        core runtime, UI, widgets, GPU
+    //   phantom-term   terminal server/PTY/VT/grid
+    //   phantom-audio  audio output sink
+    // Nocturne draws its UI with `phantom` and plays through `phantom-audio`.
+    const phantom_dep = b.dependency("phantom", .{ .target = target, .optimize = optimize });
+    const phantom = phantom_dep.module("phantom");
+    const phantom_audio = phantom_dep.module("phantom-audio");
 
     const audio = b.createModule(.{
         .root_source_file = b.path("src/audio_api.zig"),
@@ -33,11 +37,18 @@ pub fn build(b: *std.Build) void {
         .optimize = optimize,
     });
     app.link_libc = true;
-    app.addImport("cipher", cipher);
+    app.addImport("phantom", phantom);
+    app.addImport("phantom-audio", phantom_audio);
     app.addImport("audio", audio);
     app.addImport("format", format_module);
     const exe = b.addExecutable(.{ .name = "nocturne", .root_module = app });
     b.installArtifact(exe);
+
+    // The shipped binary must depend only on system libraries: Phantom is
+    // compiled in, never linked at runtime.
+    const standalone = b.addSystemCommand(&.{ "sh", "tools/check-standalone.sh" });
+    standalone.addFileArg(exe.getEmittedBin());
+    b.step("standalone", "Prove the built binary depends only on system libraries, not Phantom").dependOn(&standalone.step);
 
     const dist = b.step("dist", "Create the standalone release directory");
     const install_dist = b.addInstallBinFile(exe.getEmittedBin(), "nocturne");
@@ -82,7 +93,8 @@ pub fn build(b: *std.Build) void {
         }),
     });
     playback_tests.root_module.addImport("app", app);
-    playback_tests.root_module.addImport("cipher", cipher);
+    playback_tests.root_module.addImport("phantom", phantom);
+    playback_tests.root_module.addImport("phantom-audio", phantom_audio);
     playback_tests.root_module.addImport("audio", audio);
     playback_tests.root_module.addImport("format", format_module);
     playback_tests.root_module.link_libc = true;
@@ -101,6 +113,12 @@ pub fn build(b: *std.Build) void {
     const run_format = b.addRunArtifact(format_tests);
     b.step("test-format", "Verify deterministic resampling and output-format conversion")
         .dependOn(&run_format.step);
+
+    // One `test` step for the whole app, plus the individual suites above.
+    const test_step = b.step("test", "Run the audio, playback and format suites");
+    test_step.dependOn(&run_audio.step);
+    test_step.dependOn(&run_playback.step);
+    test_step.dependOn(&run_format.step);
 
     // verify — bit-exact comparison of the decoder against ffmpeg on real files.
     const verify = b.addExecutable(.{

@@ -93,7 +93,7 @@ test "flac decoder bit-exact vs flac+ffmpeg CLI fixtures (bps/rates/channels/lev
         alloc.free(ffmpeg_bin);
     }
     const pid3 = std.os.linux.getpid();
-    const dir = try std.fmt.allocPrint(alloc, "/tmp/cipher-{d}-flac-fixtures", .{pid3});
+    const dir = try std.fmt.allocPrint(alloc, "/tmp/phantom-{d}-flac-fixtures", .{pid3});
     defer alloc.free(dir);
     _ = try runCli(alloc, &.{ "/bin/mkdir", "-p", dir });
     const cases = [_]struct { rate: u32, ch: u16, bps: u16, level: []const u8, name: []const u8, frames: usize }{
@@ -180,7 +180,7 @@ test "flac right/side channel assignment is bit-exact" {
         alloc.free(ffmpeg_bin);
     }
     const pid3 = std.os.linux.getpid();
-    const dir = try std.fmt.allocPrint(alloc, "/tmp/cipher-{d}-flac-rs", .{pid3});
+    const dir = try std.fmt.allocPrint(alloc, "/tmp/phantom-{d}-flac-rs", .{pid3});
     defer alloc.free(dir);
     _ = try runCli(alloc, &.{ "/bin/mkdir", "-p", dir });
     const wav_path = try std.fmt.allocPrint(alloc, "{s}/rs.wav", .{dir});
