@@ -13,10 +13,6 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
-        with:
-          repository: Sifr-Dev/Phantom
-          path: Cipher
       - name: Cache Zig toolchain
         id: zig-cache
         uses: actions/cache@v4
@@ -44,8 +40,12 @@ jobs:
         run: echo "/tmp/zig-x86_64-linux-0.17.1" >> "$GITHUB_PATH"
       - name: Install FLAC reference tools
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends flac ffmpeg
-      - run: zig build -Dcipher-root=Cipher
-      - run: zig build test-audio -Dcipher-root=Cipher --summary all
-      - run: zig build test-playback -Dcipher-root=Cipher --summary all
-      - run: zig build test-format -Dcipher-root=Cipher --summary all
-      - run: zig build -Dcipher-root=Cipher -Doptimize=ReleaseSafe
+
+      # Phantom is a build-time package dependency pinned in build.zig.zon;
+      # `zig build` fetches and compiles it. There is no Phantom checkout step
+      # and no Phantom runtime.
+      - run: zig build
+      - run: zig build test --summary all
+      - run: zig build -Doptimize=ReleaseSafe
+      - name: Prove the binary is standalone (libc/system libraries only)
+        run: zig build standalone
