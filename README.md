@@ -1,5 +1,9 @@
 # Nocturne
 
+<img src="assets/negative-mark.svg" alt="Negative" width="64" height="64">
+
+**English** | [العربية](README.ar.md)
+
 An offline music player built on Phantom, with a from-zero FLAC decoder and synchronized lyrics.
 
 <p>
