@@ -154,8 +154,8 @@ tests/                 differential audio, playback-bounds and resampler suites
   collection; exotic metadata layouts and unsupported codecs are reported as
   errors, not silently skipped.
 - No network, streaming or online metadata integration by design.
-- The verification corpus under `/home/sifr/Music` is local and not distributed
-  with this repository.
+- The verification corpus (a local music directory passed with `-Dmusic-dir`) is
+  not distributed with this repository.
 
 ## Roadmap (NOT IMPLEMENTED)
 

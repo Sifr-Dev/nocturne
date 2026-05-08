@@ -5,7 +5,7 @@ const flac = @import("audio").flac;
 
 pub fn main(init: std.process.Init.Minimal) !void {
     const alloc = std.heap.page_allocator;
-    var dir_path: []const u8 = "/home/sifr/Music";
+    var dir_path: []const u8 = "Music";
     var args = std.ArrayList([]const u8).empty;
     defer args.deinit(alloc);
     for (init.args.vector) |a| try args.append(alloc, std.mem.span(a));
