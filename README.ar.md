@@ -20,7 +20,7 @@
 > الإطار في الملف التنفيذي؛ لا شيء يثبّت Phantom أو يربطه أو يشغّله وقت التشغيل.
 > اسم المنتج ومعرّف المستودع لم يتغيّرا.
 
-## ما هو
+## ما هو Nocturne
 
 Nocturne يفكّ ترميز ملفات FLAC، ويقرأ الكلمات المتزامنة، ويشغّل عبر خدمة الصوت
 المحلية، ويُصيّر المزيجات إلى WAV دون اتصال شبكي. فاكّ ترميز FLAC، ومُعيد
@@ -29,29 +29,29 @@ Nocturne يفكّ ترميز ملفات FLAC، ويقرأ الكلمات الم�
 
 ## القدرات الحالية
 
-- **فاكّ ترميز FLAC مكتوب من الصفر** — `src/audio/flac.zig`؛
+- **فاكّ ترميز FLAC مكتوب من الصفر**: `src/audio/flac.zig`؛
   `zig build test-audio` (4 اختبارات) يقارن المخرجات المفكوكة بأداتَي المرجع
   `flac` و`ffmpeg` على ملفات اختبار مُولَّدة.
-- **كلمات متزامنة** — ملفات LRC الجانبية وتعليقات VORBIS LYRICS المضمَّنة،
+- **كلمات متزامنة**: ملفات LRC الجانبية وتعليقات VORBIS LYRICS المضمَّنة،
   `src/audio/lrc.zig`؛ تغطّيها مجموعة الصوت ومسار المشغّل في
   `src/audio/player.zig`.
-- **قوائم تشغيل M3U/M3U8 ومسح المكتبة** — `src/audio/playlist.zig`،
+- **قوائم تشغيل M3U/M3U8 ومسح المكتبة**: `src/audio/playlist.zig`،
   `src/main.zig`؛ تحليل قوائم التشغيل واستكشاف المجموعة يغطّيهما
   `zig build probe -- /path/to/music`.
-- **إعادة أخذ عيّنات حتمية وتحويل صيغة المخرجات** — `src/resampler.zig`،
+- **إعادة أخذ عيّنات حتمية وتحويل صيغة المخرجات**: `src/resampler.zig`،
   `src/output_format.zig`؛ `zig build test-format` (17 اختبارًا) يغطّي تحويل
   المعدّل ومعالجة عمق البت وحدود القص وإعادة الإنتاج.
-- **تحويل محدود للتفاعل عند التشغيل** — تُحوَّل المصادر أحادية وقناتَي الستيريو
+- **تحويل محدود للتفاعل عند التشغيل**: تُحوَّل المصادر أحادية وقناتَي الستيريو
   إلى ستيريو 16-بت بإشارة عند معدّل المصدر؛ وتُرفض المصادر متعددة القنوات
   صراحةً. `tests/playback_test.zig` (5 اختبارات) يؤكّد الحدود.
-- **إخراج صوتي عبر مَصبّ Phantom** — `phantom-audio` (Pulse/PipeWire أولًا، ثم
+- **إخراج صوتي عبر مَصبّ Phantom**: `phantom-audio` (Pulse/PipeWire أولًا، ثم
   ALSA)، يُحمَّل بـ dlopen؛ لا اعتمادية صوتية وقت الربط. ملف
   `src/audio/pulse.zig` المُضمَّن سابقًا محفوظ لكنه لم يعد على مسار التشغيل.
-- **تلاشٍ متقاطع مطابق للعيّنة** — `src/audio/player.zig`، تغطّيه مجموعة
+- **تلاشٍ متقاطع مطابق للعيّنة**: `src/audio/player.zig`، تغطّيه مجموعة
   التشغيل.
-- **واجهة Phantom أصلية** — قائمة المكتبة، وعرض "قيد التشغيل الآن"، والتقدّم،
+- **واجهة Phantom أصلية**: قائمة المكتبة، وعرض "قيد التشغيل الآن"، والتقدّم،
   ولوحة الكلمات، وتحكّم التلاشي المتقاطع في `src/main.zig`.
-- **تصيير WAV دون اتصال** — `--render-wav OUT.wav` يكتب المزيج دون خادم صوت؛
+- **تصيير WAV دون اتصال**: `--render-wav OUT.wav` يكتب المزيج دون خادم صوت؛
   تستخدمه الاختبارات.
 
 ## البدء السريع
@@ -59,7 +59,7 @@ Nocturne يفكّ ترميز ملفات FLAC، ويقرأ الكلمات الم�
 ```sh
 git clone https://github.com/Sifr-Dev/nocturne.git nocturne
 cd nocturne
-zig build                       # fetches Phantom from the pin in build.zig.zon
+zig build                       # يجلب Phantom من الالتزام المثبَّت في build.zig.zon
 zig build dist -Doptimize=ReleaseSafe
 
 ./zig-out/bin/nocturne /path/to/music
@@ -91,8 +91,8 @@ Phantom حزمة Zig لوقت البناء، لا نسخة شقيقة ولا و�
 
 ```zig
 const phantom = b.dependency("phantom", .{ .target = target, .optimize = optimize });
-const ui = phantom.module("phantom");          // runtime, UI, widgets
-const sink = phantom.module("phantom-audio");  // playback output
+const ui = phantom.module("phantom");          // وقت التشغيل، والواجهة، والعناصر
+const sink = phantom.module("phantom-audio");  // مخرج التشغيل
 ```
 
 يستورد Nocturne وحدة `phantom` للواجهة و`phantom-audio` للتشغيل. أما فاكّ ترميز
@@ -100,32 +100,32 @@ FLAC ومُعيد أخذ العيّنات وقوائم التشغيل والكل
 الوحدات في `nocturne`؛ ويُظهر `ldd` libc وlibm ومحمّل ELF فقط
 (`zig build standalone` يفرض ذلك).
 
-للتطوير المحلي مقابل نسخة Phantom غير المُحزَّمة، تجاوز الاعتمادية مؤقتًا — ولا
-تُثبّته في المستودع:
+للتطوير المحلي مقابل نسخة Phantom غير المُحزَّمة، تجاوز الاعتمادية مؤقتًا، ولا
+تُثبّتها في المستودع:
 
 ```sh
 zig fetch --save=phantom ../Phantom
 zig build && zig build test
-git checkout build.zig.zon      # restore the pinned release dependency
+git checkout build.zig.zon      # استعادة الاعتمادية المثبَّتة
 ```
 
 ## التحقق
 
-شُغِّل على هذا الجهاز (Ryzen 7 7435HS، RTX 4060 Laptop، Linux، Zig 0.17.1، مع
+شُغِّل على العتاد التالي (Ryzen 7 7435HS، RTX 4060 Laptop، Linux، Zig 0.17.1، مع
 تثبيت `flac` و`ffmpeg`):
 
 ```sh
 zig build
-zig build test --summary all            # audio + playback + format
+zig build test --summary all            # الصوت والتشغيل والصيغة
 zig build test-audio --summary all
 zig build test-playback --summary all
 zig build test-format --summary all
 zig build -Doptimize=ReleaseSafe
-zig build standalone                    # ldd/NEEDED proof: system libraries only
+zig build standalone                    # إثبات ldd/NEEDED: مكتبات النظام فقط
 ```
 
-المرصود: كل الأوامر تخرج بالرمز 0. إجمالي الاختبارات: **26 اختبارًا ناجحًا** —
-الصوت 4، التشغيل 5، الصيغة/مُعيد أخذ العيّنات 17. تحتاج مجموعة الصوت إلى
+النتيجة: كل الأوامر تخرج بالرمز 0. إجمالي الاختبارات: **26 اختبارًا ناجحًا**:
+الصوت 4، والتشغيل 5، والصيغة ومُعيد أخذ العيّنات 17. تحتاج مجموعة الصوت إلى
 البرامج الخارجية `flac` و`ffmpeg`؛ ولا تنجح صامتةً دونها.
 
 ## البنية
@@ -164,7 +164,7 @@ tests/                 مجموعات الصوت التفاضلية وحدود �
 
 ## الترخيص
 
-MIT — راجع `LICENSE`.
+MIT، راجع `LICENSE`.
 
 [النسخة الإنجليزية](README.md)
 
