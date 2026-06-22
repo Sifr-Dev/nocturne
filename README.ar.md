@@ -4,7 +4,7 @@
 
 **مشغّل موسيقى يعمل دون اتصال، مبني على Phantom، مع فاكّ ترميز FLAC مكتوب من الصفر وكلمات أغانٍ متزامنة.**
 
-<img src="assets/negative-mark.svg" alt="Negative" width="64" height="64">
+<img src="assets/mark.svg" alt="Sifr" width="64" height="64">
 
 [English](README.md) | **العربية**
 
