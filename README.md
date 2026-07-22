@@ -4,7 +4,7 @@
 
 **English** | [العربية](README.ar.md)
 
-An offline music player built on Phantom, with a from-zero FLAC decoder and synchronized lyrics.
+An offline music player for local FLAC libraries. It decodes FLAC from zero, reads synchronized lyrics, plays through the local audio service, and renders mixes to WAV. It runs on Linux, draws its interface with Phantom, and never opens a network connection.
 
 <p>
   <a href="https://github.com/Sifr-Dev/nocturne/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Sifr-Dev/nocturne/actions/workflows/ci.yml/badge.svg"></a>
@@ -13,157 +13,76 @@ An offline music player built on Phantom, with a from-zero FLAC decoder and sync
   <img alt="License: MIT" src="https://img.shields.io/badge/LICENSE-MIT-2ea043">
 </p>
 
-> **Framework dependency:** Phantom (`Sifr-Dev/Phantom`), consumed as a
-> build-time package pinned in `build.zig.zon` at commit `cfc3684`
-> (Phantom 0.2.0). The framework modules are compiled into the binary; nothing
-> installs, links or spawns Phantom at runtime. The product name and repository slug are unchanged.
-
 ## What it is
 
-Nocturne decodes FLAC files, reads synchronized lyrics, plays through the local
-audio service, and renders mixes to WAV without a network connection. Its FLAC
-decoder, resampler, playlist and lyrics handling are in this repository; it does
-not use a system media framework, and it does not require a separately installed
-Phantom runtime.
+Nocturne plays native FLAC files from a directory or an M3U/M3U8 playlist. It decodes each track in-process, converts it to 44.1 kHz 16-bit stereo, and sends it to the local audio service through Phantom's `phantom-audio` sink. The FLAC decoder, resampler, playlist parser, lyric parser and crossfade live in this repository. There is no libFLAC, no GStreamer, no FFmpeg at runtime, and no Phantom runtime: the framework modules are compiled into the binary.
 
-## Current capabilities
+The same binary can render the mix to a 16-bit WAV without an audio server. That is the path used to check playback behavior on machines without sound.
 
-- **From-zero FLAC decoder** — `src/audio/flac.zig`; `zig build test-audio`
-  (4 tests) compares decoded output with the `flac` and `ffmpeg` reference tools
-  on generated fixtures.
-- **Synchronized lyrics** — LRC sidecars and embedded VORBIS LYRICS comments,
-  `src/audio/lrc.zig`; exercised by the audio suite and the player path in
-  `src/audio/player.zig`.
-- **M3U/M3U8 playlists and library scan** — `src/audio/playlist.zig`,
-  `src/main.zig`; playlist parsing and the collection probe are covered by
-  `zig build probe -- /path/to/music`.
-- **Deterministic resampling and output-format conversion** — `src/resampler.zig`,
-  `src/output_format.zig`; `zig build test-format` (17 tests) covers rate
-  conversion, bit-depth handling, clipping bounds and repeatability.
-- **Bounded interactive playback conversion** — mono and stereo sources are
-  converted to signed 16-bit stereo at the source rate; multichannel sources are
-  rejected explicitly. `tests/playback_test.zig` (5 tests) asserts the bounds.
-- **Audio output through the Phantom sink** — `phantom-audio` (Pulse/PipeWire
-  first, then ALSA), loaded with dlopen; no link-time audio dependency. The
-  previously vendored `src/audio/pulse.zig` is retained but no longer on the
-  playback path.
-- **Sample-exact crossfade** — `src/audio/player.zig`, covered by the playback
-  suite.
-- **Native Phantom UI** — library list, now-playing view, progress, lyric pane
-  and crossfade control in `src/main.zig`.
-- **Offline WAV rendering** — `--render-wav OUT.wav` writes the mix without an
-  audio server; used by the tests.
+## Who it is for
+
+- Linux users with a local FLAC collection who want a small native player and no library service.
+- People reading a FLAC decoder that is small enough to follow, starting from a bit reader.
+- Anyone who wants timed lyrics from an adjacent `.lrc` file or from the `LYRICS` Vorbis comment without a database.
+
+It is not a streaming client, a tag editor, a library manager, or a cross-platform player.
+
+## The FLAC decoder
+
+`src/audio/flac.zig` is a native FLAC decoder written from the bitstream up. It parses STREAMINFO and VORBIS_COMMENT metadata, frame headers with CRC-8, and subframes in CONSTANT, VERBATIM, FIXED(0-4) and LPC(1-32) form with Rice-coded residuals and wasted bits. It reverses independent, left/side, right/side and mid/side channel assignments, checks the frame CRC-16, and compares the STREAMINFO MD5 with the decoded samples.
+
+It handles 8, 12, 16, 20 and 24-bit samples, one to eight channels, and the sample-rate codes defined by RFC 9639. Unsupported input returns a named error such as `NotFlac`, `Crc16Mismatch` or `InvalidLpcPrecision` instead of producing guessed audio. Native FLAC only: Ogg-encapsulated FLAC is rejected at the container check.
+
+The decoder is checked against the reference tools in both directions. `zig build test-audio` generates WAV fixtures, encodes them with `flac`, decodes the result with `ffmpeg` and with Nocturne, and compares every sample. `zig build verify` does the same for a directory of real files. Details and counts are in [Verification](docs/verification.md).
+
+## Synchronized lyrics
+
+For each track Nocturne looks for a sidecar named `<track>.lrc`, then for a `LYRICS` entry in the FLAC VORBIS comment. The parser accepts `[mm:ss.xx]` and `[hh:mm:ss.xx]` timestamps, keeps multiple timestamps on one line, skips metadata tags such as `[ti:]`, and sorts the result by time.
+
+During playback the active line is the last line whose timestamp is at or before the current output position. The lyric pane shows a three-line window around that line. Timing comes from the playback clock in output frames at 44.1 kHz, not from the source file, so a resampled track stays aligned with what is audible. There is no offset control and no handling for untimed lyrics: an LRC file without timestamps yields an empty lyric pane.
+
+## Build
+
+Nocturne pins Zig 0.17.1 in `build.zig.zon` and builds against Phantom 0.2.0 at commit `cfc3684`. `zig build` fetches that package over `git+https`, compiles it into the binary, and installs `zig-out/bin/nocturne`. A Wayland compositor is needed for the window; PulseAudio or PipeWire's PulseAudio service is needed for sound. The differential decoder tests also need the `flac` and `ffmpeg` command-line tools.
+
+```sh
+git clone https://github.com/Sifr-Dev/nocturne.git
+cd nocturne
+zig build
+zig build test --summary all
+```
 
 ## Quick start
 
 ```sh
-git clone https://github.com/Sifr-Dev/nocturne.git nocturne
-cd nocturne
-zig build                       # fetches Phantom from the pin in build.zig.zon
-zig build dist -Doptimize=ReleaseSafe
-
 ./zig-out/bin/nocturne /path/to/music
-./zig-out/bin/nocturne /path/to/music --render-wav /tmp/mix.wav
+./zig-out/bin/nocturne /path/to/music --render-wav mix.wav
 ```
 
-Requirements: Zig 0.17.1, a Wayland compositor for interactive use, and
-PulseAudio or PipeWire's PulseAudio-compatible service for sound. Offline WAV
-rendering needs neither a compositor nor an audio server. `flac` and `ffmpeg`
-are needed only for the differential test. No Phantom checkout or installation
-is needed: `zig build` fetches the pinned package.
+A directory is scanned for `.flac` entries in that directory; subdirectories are ignored. A `.m3u` or `.m3u8` path is read as a playlist, with `#EXTINF` titles and relative entries resolved against the playlist directory. Space pauses and resumes, `n` and `p` move to the next and previous track, and Escape quits. The window also has transport buttons, a volume slider and a crossfade slider.
 
-## Phantom dependency
+The render command writes 16-bit PCM WAV at the first track's sample rate and needs neither a compositor nor an audio server.
 
-Phantom is a build-time Zig package, not a sibling checkout and not a runtime.
-`build.zig.zon` pins the released commit:
+Run on the build host: `zig build`, `zig build test --summary all` with 26 of 26 tests passing, `zig build verify -Dmusic-dir=...` on a four-file corpus with `checked=4 exact=4`, `zig build -Doptimize=ReleaseSafe`, `zig build standalone`, and the `--render-wav` path on a two-track directory. The render produced `pcm_s16le`, 44100 Hz, two channels and 2.000 s. Interactive playback needs a running Wayland compositor and audio service, and was not exercised in that environment.
 
-```zig
-.phantom = .{
-    .url = "git+https://github.com/Sifr-Dev/Phantom#cfc3684d99c967220ff4cf9d0cdb9874833bc878",
-    .hash = "phantom-0.2.0-MNCQvL0SEQC4TRxD0xep3cPDqch8lXQxxq7cygW6dH9G",
-},
-```
+## What it does not do
 
-The `git+https` form is deliberate: a checkout puts `build.zig.zon` at the package
-root, whereas a GitHub `archive/<sha>.tar.gz` download wraps everything in a
-`Phantom-<sha>/` directory, which Zig treats as a package without a manifest.
+- FLAC is the only playback format. MP3, AAC, Opus, Vorbis and WAV are not decoded. The WAV reader and writer exist for fixtures and renders. Ogg-encapsulated FLAC is not supported.
+- Gapless playback is not implemented or claimed. The crossfade is a linear overlap of the current and next track. The resampler produces a filter tail, and the player does not attempt sample-accurate album sequencing.
+- Output is fixed at 44.1 kHz, 16-bit, stereo. There is no bit-perfect mode, exclusive device access, dithering, or device format negotiation. Sources with more than two channels are rejected.
+- Library management is minimal: one flat directory, no recursion, `.flac` files only, and no database, search, sort control, cover art, tag editing, ratings or play history.
+- There is no seek, shuffle or repeat. Transport is previous, next, play/pause, volume and crossfade.
+- A whole track is decoded into memory before playback. `flac.decodeFile` refuses files larger than 512 MiB.
+- Lyrics require timestamps. Untimed text and LRC metadata alone produce an empty lyric pane. There is no lyric offset editor.
+- The offline WAV render is 16-bit at the first track's rate and does not normalise sources wider than 16 bits, so 24-bit input clips in that path.
+- Linux only. The interface uses Wayland, and the audio sink uses PulseAudio, PipeWire or ALSA.
 
-`build.zig` consumes the dependency through the package graph:
+## Documentation
 
-```zig
-const phantom = b.dependency("phantom", .{ .target = target, .optimize = optimize });
-const ui = phantom.module("phantom");          // runtime, UI, widgets
-const sink = phantom.module("phantom-audio");  // playback output
-```
+- [Architecture](docs/architecture.md): playback pipeline, decoder layout, lyric timing.
+- [Verification](docs/verification.md): test inventory, decoder conformance, coverage gaps.
+- [Limits](docs/limits.md): formats, output, library and memory constraints.
 
-Nocturne imports `phantom` for the UI and `phantom-audio` for playback. The FLAC
-decoder, resampler, playlists and lyrics stay in this repository. The modules
-are compiled into `nocturne`; `ldd` shows only libc, libm and the ELF loader
-(`zig build standalone` enforces this).
+## Licence
 
-For local development against an unpacked Phantom checkout, override the
-dependency temporarily — do not commit it:
-
-```sh
-zig fetch --save=phantom ../Phantom
-zig build && zig build test
-git checkout build.zig.zon      # restore the pinned release dependency
-```
-
-## Verification
-
-Run on this host (Ryzen 7 7435HS, RTX 4060 Laptop, Linux, Zig 0.17.1, `flac`
-and `ffmpeg` installed):
-
-```sh
-zig build
-zig build test --summary all            # audio + playback + format
-zig build test-audio --summary all
-zig build test-playback --summary all
-zig build test-format --summary all
-zig build -Doptimize=ReleaseSafe
-zig build standalone                    # ldd/NEEDED proof: system libraries only
-```
-
-Observed: all commands exit 0. Test totals: **26 tests passed** — audio 4,
-playback 5, format/resampler 17. The audio suite requires the external `flac`
-and `ffmpeg` binaries; it does not silently pass without them.
-
-## Architecture
-
-```
-src/main.zig           app entry, library/now-playing/lyrics UI, CLI
-src/audio/flac.zig     from-zero FLAC decoder
-src/audio/lrc.zig      LRC and embedded VORBIS LYRICS parsing
-src/audio/playlist.zig M3U/M3U8 parsing and collection scan
-src/audio/player.zig   playback state, crossfade, WAV rendering
-src/audio/pulse.zig    PulseAudio-simple output via dlopen
-src/audio/wav.zig      WAV read/write used by tests and rendering
-src/resampler.zig      deterministic rate conversion
-src/output_format.zig  source-to-output format conversion and bounds
-tests/                 differential audio, playback-bounds and resampler suites
-```
-
-## Limitations
-
-- Interactive playback supports mono and stereo only; more than two channels is
-  rejected with a diagnostic instead of being downmixed.
-- Interactive output is converted to signed 16-bit PCM; bit-perfect hardware
-  playback and gapless output are not claimed.
-- The decoder covers the FLAC subset exercised by the fixtures and the local
-  collection; exotic metadata layouts and unsupported codecs are reported as
-  errors, not silently skipped.
-- No network, streaming or online metadata integration by design.
-- The verification corpus (a local music directory passed with `-Dmusic-dir`) is
-  not distributed with this repository.
-
-## Roadmap (NOT IMPLEMENTED)
-
-- Multichannel decode and explicit downmix policy.
-- Gapless playback and bit-perfect device output.
-- Broader FLAC/metadata conformance coverage.
-- Packaged release artifacts.
-
-## License
-
-MIT — see `LICENSE`.
+MIT. Copyright (c) 2026 Mohamed Salahy. See [LICENSE](LICENSE).
