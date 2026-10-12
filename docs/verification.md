@@ -1,4 +1,5 @@
 # Verification
+**English** | [العربية](ar/verification.md)
 
 This page records what was run, on which host, and what the results were. It also lists the checks that do not exist, so the gaps are visible.
 
