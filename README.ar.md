@@ -84,6 +84,7 @@ zig build test --summary all
 - [البنية](docs/architecture.md): خط أنابيب التشغيل، وبنية فاكّ الترميز، وتوقيت الكلمات.
 - [التحقق](docs/verification.md): جرد الاختبارات، ومطابقة فاكّ الترميز، والفجوات.
 - [الحدود](docs/limits.md): الصيغ والإخراج والمكتبة والذاكرة.
+- [النسخ العربية](docs/ar/): المستندات الثلاثة أعلاه، صفحة لكل صفحة إنجليزية.
 
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="assets/brand/lockup-horizontal-light.svg"><img src="assets/brand/lockup-horizontal-dark.svg" alt="Sifr" width="240"></picture><br><sub><a href="https://sifr.is-a.dev/p/nocturne/">Nocturne</a> · part of <a href="https://sifr.is-a.dev">Sifr</a></sub></p>
 

@@ -82,6 +82,7 @@ Run on the build host: `zig build`, `zig build test --summary all` with 26 of 26
 - [Architecture](docs/architecture.md): playback pipeline, decoder layout, lyric timing.
 - [Verification](docs/verification.md): test inventory, decoder conformance, coverage gaps.
 - [Limits](docs/limits.md): formats, output, library and memory constraints.
+- [Arabic editions](docs/ar/): the three documents above, one page per English page.
 
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="assets/brand/lockup-horizontal-light.svg"><img src="assets/brand/lockup-horizontal-dark.svg" alt="Sifr" width="240"></picture><br><sub><a href="https://sifr.is-a.dev/p/nocturne/">Nocturne</a> · part of <a href="https://sifr.is-a.dev">Sifr</a></sub></p>
 
