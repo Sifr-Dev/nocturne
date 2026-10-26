@@ -1,4 +1,5 @@
 # Limits
+
 **English** | [العربية](ar/limits.md)
 
 Nocturne is deliberately small. This page states what it does not handle, so the boundary is explicit rather than discovered at runtime.
