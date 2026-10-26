@@ -1,4 +1,5 @@
 # Architecture
+
 **English** | [العربية](ar/architecture.md)
 
 Nocturne is one Zig executable. `src/main.zig` is the entry point, `src/audio/` holds the decoder and the audio helpers, and `src/resampler.zig` with `src/output_format.zig` forms the `format` module. Phantom and `phantom-audio` are build-time package dependencies pinned in `build.zig.zon`; their modules are compiled into the binary. `zig build standalone` checks that the executable needs only libc, libm and the ELF loader.
