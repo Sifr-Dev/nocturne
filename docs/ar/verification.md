@@ -16,7 +16,7 @@
 | Zig | 0.17.1 |
 | flac | 1.5.0 |
 | ffmpeg | n9.1 |
-| الدليل المؤقت | `/home/sifr/.cache/nocturne-tmp` |
+| الدليل المؤقت | `~/.cache/nocturne-tmp` |
 
 سُلسلت أوامر البناء عبر `/home/sifr/Workspaces/negative-build/bin/with-build-lock`
 على هذا المضيف. والأوامر أدناه هي أوامر Zig والمشغّل الأساسية.
@@ -133,7 +133,7 @@ flac -f -s -0 -o quiet24.flac quiet24.wav
 ثم قُورن فاكّ الترميز بـ `ffmpeg` في كل عيّنة:
 
 ```sh
-zig build verify -Dmusic-dir=/home/sifr/.cache/nocturne-tmp/flac-corpus
+zig build verify -Dmusic-dir=~/.cache/nocturne-tmp/flac-corpus
 ```
 
 المخرجات:
@@ -149,7 +149,7 @@ VERIFY_SUMMARY checked=4 exact=4
 والمجموعة نفسها عبر probe:
 
 ```sh
-zig build probe -Dmusic-dir=/home/sifr/.cache/nocturne-tmp/flac-corpus
+zig build probe -Dmusic-dir=~/.cache/nocturne-tmp/flac-corpus
 ```
 
 ```text
@@ -167,15 +167,15 @@ FLAC أيضًا بـ `flac -d --force-raw-format --endian=little --sign=signed` 
 ## مسار العرض
 
 ```sh
-./zig-out/bin/nocturne /home/sifr/.cache/nocturne-tmp/demo --render-wav /home/sifr/.cache/nocturne-tmp/render.wav
+./zig-out/bin/nocturne ~/.cache/nocturne-tmp/demo --render-wav ~/.cache/nocturne-tmp/render.wav
 ```
 
 كان في الدليل مساران ستيريو عند 44.1 kHz (`tone16.flac` بـ 16 بت، و`quiet24.flac`
 بـ 24 بت). المخرجات:
 
 ```text
-NOCTURNE_LIB dir=/home/sifr/.cache/nocturne-tmp/demo tracks=2
-NOCTURNE_RENDER_OK tracks=2 samples=176400 rate=44100 out=/home/sifr/.cache/nocturne-tmp/render.wav
+NOCTURNE_LIB dir=~/.cache/nocturne-tmp/demo tracks=2
+NOCTURNE_RENDER_OK tracks=2 samples=176400 rate=44100 out=~/.cache/nocturne-tmp/render.wav
 ```
 
 وأبلغ `ffprobe` عن `pcm_s16le`، و44100 Hz، وقناتين، ومدة 2.000000. والعرض 176400
