@@ -13,7 +13,7 @@ This page records what was run, on which host, and what the results were. It als
 | Zig | 0.17.1 |
 | flac | 1.5.0 |
 | ffmpeg | n9.1 |
-| Temporary directory | `/home/sifr/.cache/nocturne-tmp` |
+| Temporary directory | `~/.cache/nocturne-tmp` |
 
 The build commands were serialised through `/home/sifr/Workspaces/negative-build/bin/with-build-lock` on this host. The commands below are the underlying Zig and player commands.
 
@@ -118,7 +118,7 @@ flac -f -s -0 -o quiet24.flac quiet24.wav
 The decoder was then compared against `ffmpeg` for every sample:
 
 ```sh
-zig build verify -Dmusic-dir=/home/sifr/.cache/nocturne-tmp/flac-corpus
+zig build verify -Dmusic-dir=~/.cache/nocturne-tmp/flac-corpus
 ```
 
 Output:
@@ -134,7 +134,7 @@ VERIFY_SUMMARY checked=4 exact=4
 The same corpus through the probe:
 
 ```sh
-zig build probe -Dmusic-dir=/home/sifr/.cache/nocturne-tmp/flac-corpus
+zig build probe -Dmusic-dir=~/.cache/nocturne-tmp/flac-corpus
 ```
 
 ```text
@@ -148,14 +148,14 @@ Nocturne was compared against `ffmpeg`. To confirm that `ffmpeg` is a valid refe
 ## Render path
 
 ```sh
-./zig-out/bin/nocturne /home/sifr/.cache/nocturne-tmp/demo --render-wav /home/sifr/.cache/nocturne-tmp/render.wav
+./zig-out/bin/nocturne ~/.cache/nocturne-tmp/demo --render-wav ~/.cache/nocturne-tmp/render.wav
 ```
 
 The directory held two stereo 44.1 kHz tracks (`tone16.flac`, 16-bit, and `quiet24.flac`, 24-bit). Output:
 
 ```text
-NOCTURNE_LIB dir=/home/sifr/.cache/nocturne-tmp/demo tracks=2
-NOCTURNE_RENDER_OK tracks=2 samples=176400 rate=44100 out=/home/sifr/.cache/nocturne-tmp/render.wav
+NOCTURNE_LIB dir=~/.cache/nocturne-tmp/demo tracks=2
+NOCTURNE_RENDER_OK tracks=2 samples=176400 rate=44100 out=~/.cache/nocturne-tmp/render.wav
 ```
 
 `ffprobe` reported `pcm_s16le`, 44100 Hz, two channels, duration 2.000000. The render is 176400 interleaved samples, which is 88200 frames, the expected result of two 2-second tracks with a 2-second crossfade.
