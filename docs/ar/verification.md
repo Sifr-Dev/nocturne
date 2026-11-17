@@ -18,7 +18,7 @@
 | ffmpeg | n9.1 |
 | الدليل المؤقت | `~/.cache/nocturne-tmp` |
 
-سُلسلت أوامر البناء عبر `/home/sifr/Workspaces/negative-build/bin/with-build-lock`
+سُلسلت أوامر البناء عبر `$HOME/negative-build/bin/with-build-lock`
 على هذا المضيف. والأوامر أدناه هي أوامر Zig والمشغّل الأساسية.
 
 ## البناء
