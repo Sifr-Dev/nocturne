@@ -15,7 +15,7 @@ This page records what was run, on which host, and what the results were. It als
 | ffmpeg | n9.1 |
 | Temporary directory | `~/.cache/nocturne-tmp` |
 
-The build commands were serialised through `/home/sifr/Workspaces/negative-build/bin/with-build-lock` on this host. The commands below are the underlying Zig and player commands.
+The build commands were serialised through `$HOME/negative-build/bin/with-build-lock` on this host. The commands below are the underlying Zig and player commands.
 
 ## Build
 
