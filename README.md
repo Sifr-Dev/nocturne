@@ -9,8 +9,10 @@ An offline music player built on Phantom, with a from-zero FLAC decoder and sync
   <img alt="License: MIT" src="https://img.shields.io/badge/LICENSE-MIT-2ea043">
 </p>
 
-> Framework dependency: Phantom (repository `Sifr-Dev/Phantom`), pinned at
-> `fca41d8`. The product name and repository slug are unchanged.
+> **Framework dependency:** Phantom (`Sifr-Dev/Phantom`), consumed as a
+> build-time package pinned in `build.zig.zon` at commit `cfc3684`
+> (Phantom 0.2.0). The framework modules are compiled into the binary; nothing
+> installs, links or spawns Phantom at runtime. The product name and repository slug are unchanged.
 
 ## What it is
 
@@ -37,8 +39,10 @@ Phantom runtime.
 - **Bounded interactive playback conversion** — mono and stereo sources are
   converted to signed 16-bit stereo at the source rate; multichannel sources are
   rejected explicitly. `tests/playback_test.zig` (5 tests) asserts the bounds.
-- **PulseAudio output via dlopen()** — `src/audio/pulse.zig`; no link-time audio
-  dependency. Playback opens the local Pulse/PipeWire-compatible service.
+- **Audio output through the Phantom sink** — `phantom-audio` (Pulse/PipeWire
+  first, then ALSA), loaded with dlopen; no link-time audio dependency. The
+  previously vendored `src/audio/pulse.zig` is retained but no longer on the
+  playback path.
 - **Sample-exact crossfade** — `src/audio/player.zig`, covered by the playback
   suite.
 - **Native Phantom UI** — library list, now-playing view, progress, lyric pane
@@ -49,11 +53,10 @@ Phantom runtime.
 ## Quick start
 
 ```sh
-git clone https://github.com/Sifr-Dev/Phantom.git Cipher
 git clone https://github.com/Sifr-Dev/nocturne.git nocturne
 cd nocturne
-zig build -Dcipher-root=../Cipher
-zig build dist -Dcipher-root=../Cipher -Doptimize=ReleaseSafe
+zig build                       # fetches Phantom from the pin in build.zig.zon
+zig build dist -Doptimize=ReleaseSafe
 
 ./zig-out/bin/nocturne /path/to/music
 ./zig-out/bin/nocturne /path/to/music --render-wav /tmp/mix.wav
@@ -62,7 +65,42 @@ zig build dist -Dcipher-root=../Cipher -Doptimize=ReleaseSafe
 Requirements: Zig 0.17.1, a Wayland compositor for interactive use, and
 PulseAudio or PipeWire's PulseAudio-compatible service for sound. Offline WAV
 rendering needs neither a compositor nor an audio server. `flac` and `ffmpeg`
-are needed only for the differential test.
+are needed only for the differential test. No Phantom checkout or installation
+is needed: `zig build` fetches the pinned package.
+
+## Phantom dependency
+
+Phantom is a build-time Zig package, not a sibling checkout and not a runtime.
+`build.zig.zon` pins the released tarball:
+
+```zig
+.phantom = .{
+    .url = "https://github.com/Sifr-Dev/Phantom/archive/cfc3684d99c967220ff4cf9d0cdb9874833bc878.tar.gz",
+    .hash = "phantom-0.2.0-MNCQvL0SEQC4TRxD0xep3cPDqch8lXQxxq7cygW6dH9G",
+},
+```
+
+and `build.zig` consumes it through the package graph:
+
+```zig
+const phantom = b.dependency("phantom", .{ .target = target, .optimize = optimize });
+const ui = phantom.module("phantom");          // runtime, UI, widgets
+const sink = phantom.module("phantom-audio");  // playback output
+```
+
+Nocturne imports `phantom` for the UI and `phantom-audio` for playback. The FLAC
+decoder, resampler, playlists and lyrics stay in this repository. The modules
+are compiled into `nocturne`; `ldd` shows only libc, libm and the ELF loader
+(`zig build standalone` enforces this).
+
+For local development against an unpacked Phantom checkout, override the
+dependency temporarily — do not commit it:
+
+```sh
+zig fetch --save=phantom ../Phantom
+zig build && zig build test
+git checkout build.zig.zon      # restore the pinned release dependency
+```
 
 ## Verification
 
@@ -70,11 +108,13 @@ Run on this host (Ryzen 7 7435HS, RTX 4060 Laptop, Linux, Zig 0.17.1, `flac`
 and `ffmpeg` installed):
 
 ```sh
-zig build -Dcipher-root=../../repositories/Cipher
-zig build test-audio -Dcipher-root=../../repositories/Cipher --summary all
-zig build test-playback -Dcipher-root=../../repositories/Cipher --summary all
-zig build test-format -Dcipher-root=../../repositories/Cipher --summary all
-zig build -Dcipher-root=../../repositories/Cipher -Doptimize=ReleaseSafe
+zig build
+zig build test --summary all            # audio + playback + format
+zig build test-audio --summary all
+zig build test-playback --summary all
+zig build test-format --summary all
+zig build -Doptimize=ReleaseSafe
+zig build standalone                    # ldd/NEEDED proof: system libraries only
 ```
 
 Observed: all commands exit 0. Test totals: **26 tests passed** — audio 4,
