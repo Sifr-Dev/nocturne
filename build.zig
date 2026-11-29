@@ -3,7 +3,7 @@ const std = @import("std");
 pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
-    const music_dir = b.option([]const u8, "music-dir", "Collection directory for probe/verify") orelse "/home/sifr/Music";
+    const music_dir = b.option([]const u8, "music-dir", "Collection directory for probe/verify") orelse "Music";
 
     // Phantom is a build-time package dependency declared in build.zig.zon.
     // The framework modules are compiled into nocturne; there is no Phantom
