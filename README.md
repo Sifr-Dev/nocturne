@@ -33,7 +33,7 @@ It is not a streaming client, a tag editor, a library manager, or a cross-platfo
 
 It handles 8, 12, 16, 20 and 24-bit samples, one to eight channels, and the sample-rate codes defined by RFC 9639. Unsupported input returns a named error such as `NotFlac`, `Crc16Mismatch` or `InvalidLpcPrecision` instead of producing guessed audio. Native FLAC only: Ogg-encapsulated FLAC is rejected at the container check.
 
-The decoder is checked against the reference tools in both directions. `zig build test-audio` generates WAV fixtures, encodes them with `flac`, decodes the result with `ffmpeg` and with Nocturne, and compares every sample. `zig build verify` does the same for a directory of real files. Details and counts are in [Verification](docs/verification.md).
+The decoder is checked against the reference tools on generated fixtures. `zig build test-audio` generates WAV fixtures, encodes them with `flac`, decodes the result with `ffmpeg` and with Nocturne, and compares every sample. `zig build verify` does the same for a directory of real files. Details and counts are in [Verification](docs/verification.md).
 
 ## Synchronized lyrics
 
