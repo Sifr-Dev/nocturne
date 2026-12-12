@@ -45,7 +45,7 @@
 
 ## البناء
 
-يثبّت Nocturne إصدار Zig 0.17.1 في `build.zig.zon`، ويبني مقابل Phantom 0.2.0 عند الالتزام `cfc3684`. يجلب `zig build` تلك الحزمة عبر `git+https`، ويدمجها في الملف التنفيذي، ويثبّت `zig-out/bin/nocturne`. يحتاج إظهار النافذة إلى مدير تركيبات Wayland، ويحتاج الصوت إلى PulseAudio أو خدمة PipeWire المتوافقة مع PulseAudio. وتحتاج الاختبارات التفاضلية لفاكّ الترميز إلى أداتَي `flac` و`ffmpeg`.
+يثبّت Nocturne إصدار Zig 0.17.1 في `build.zig.zon`، ويبني مقابل Phantom 0.2.0 عند الالتزام `b4aed7a`. يجلب `zig build` تلك الحزمة عبر `git+https`، ويدمجها في الملف التنفيذي، ويثبّت `zig-out/bin/nocturne`. يحتاج إظهار النافذة إلى مدير تركيبات Wayland، ويحتاج الصوت إلى PulseAudio أو خدمة PipeWire المتوافقة مع PulseAudio. وتحتاج الاختبارات التفاضلية لفاكّ الترميز إلى أداتَي `flac` و`ffmpeg`.
 
 ```sh
 git clone https://github.com/Sifr-Dev/nocturne.git

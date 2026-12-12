@@ -5,7 +5,7 @@
     .minimum_zig_version = "0.17.1",
     .dependencies = .{
         .phantom = .{
-            .url = "https://github.com/Sifr-Dev/Phantom/releases/download/v0.2.0/phantom-0.2.0.tar.gz",
+            .url = "git+https://github.com/Sifr-Dev/Phantom#b4aed7ab9b54636d9949161b4ebf282c683f3b56",
             .hash = "phantom-0.2.0-MNCQvL0SEQD9v8JILz5IWac64DtM1yqI8VutznzQlhLZ",
         },
     },
