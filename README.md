@@ -43,7 +43,7 @@ During playback the active line is the last line whose timestamp is at or before
 
 ## Build
 
-Nocturne pins Zig 0.17.1 in `build.zig.zon` and builds against Phantom 0.2.0 at commit `cfc3684`. `zig build` fetches that package over `git+https`, compiles it into the binary, and installs `zig-out/bin/nocturne`. A Wayland compositor is needed for the window; PulseAudio or PipeWire's PulseAudio service is needed for sound. The differential decoder tests also need the `flac` and `ffmpeg` command-line tools.
+Nocturne pins Zig 0.17.1 in `build.zig.zon` and builds against Phantom 0.2.0 at commit `b4aed7a`. `zig build` fetches that package over `git+https`, compiles it into the binary, and installs `zig-out/bin/nocturne`. A Wayland compositor is needed for the window; PulseAudio or PipeWire's PulseAudio service is needed for sound. The differential decoder tests also need the `flac` and `ffmpeg` command-line tools.
 
 ```sh
 git clone https://github.com/Sifr-Dev/nocturne.git
