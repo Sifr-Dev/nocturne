@@ -65,23 +65,10 @@ The render command writes 16-bit PCM WAV at the first track's sample rate and ne
 
 Run on the build host: `zig build`, `zig build test --summary all` with 26 of 26 tests passing, `zig build verify -Dmusic-dir=...` on a four-file corpus with `checked=4 exact=4`, `zig build -Doptimize=ReleaseSafe`, `zig build standalone`, and the `--render-wav` path on a two-track directory. The render produced `pcm_s16le`, 44100 Hz, two channels and 2.000 s. Interactive playback needs a running Wayland compositor and audio service, and was not exercised in that environment.
 
-## What it does not do
-
-- FLAC is the only playback format. MP3, AAC, Opus, Vorbis and WAV are not decoded. The WAV reader and writer exist for fixtures and renders. Ogg-encapsulated FLAC is not supported.
-- Gapless playback is not implemented or claimed. The crossfade is a linear overlap of the current and next track. The resampler produces a filter tail, and the player does not attempt sample-accurate album sequencing.
-- Output is fixed at 44.1 kHz, 16-bit, stereo. There is no bit-perfect mode, exclusive device access, dithering, or device format negotiation. Sources with more than two channels are rejected.
-- Library management is minimal: one flat directory, no recursion, `.flac` files only, and no database, search, sort control, cover art, tag editing, ratings or play history.
-- There is no seek, shuffle or repeat. Transport is previous, next, play/pause, volume and crossfade.
-- A whole track is decoded into memory before playback. `flac.decodeFile` refuses files larger than 512 MiB.
-- Lyrics require timestamps. Untimed text and LRC metadata alone produce an empty lyric pane. There is no lyric offset editor.
-- The offline WAV render is 16-bit at the first track's rate and does not normalise sources wider than 16 bits, so 24-bit input clips in that path.
-- Linux only. The interface uses Wayland, and the audio sink uses PulseAudio, PipeWire or ALSA.
-
 ## Documentation
 
 - [Architecture](docs/architecture.md): playback pipeline, decoder layout, lyric timing.
 - [Verification](docs/verification.md): test inventory, decoder conformance, coverage gaps.
-- [Limits](docs/limits.md): formats, output, library and memory constraints.
 - [Arabic editions](docs/ar/): the three documents above, one page per English page.
 
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="assets/brand/lockup-horizontal-light.svg"><img src="assets/brand/lockup-horizontal-dark.svg" alt="Sifr" width="240"></picture><br><sub><a href="https://sifr.is-a.dev/p/nocturne/">Nocturne</a> · part of <a href="https://sifr.is-a.dev">Sifr</a> · <a href="assets/brand/README.md">Brand assets</a></sub></p>
