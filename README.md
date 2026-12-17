@@ -75,4 +75,4 @@ Run on the build host: `zig build`, `zig build test --summary all` with 26 of 26
 
 ## Licence
 
-MIT. Copyright (c) 2026 Mohamed Salahy. See [LICENSE](LICENSE).
+MIT. Copyright (c) 2026 Mohamed Salahi. See [LICENSE](LICENSE).
