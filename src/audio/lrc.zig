@@ -26,7 +26,7 @@ pub fn parse(allocator: std.mem.Allocator, text: []const u8) ![]Line {
             if (parseTimeMs(tag)) |ms| {
                 try tags.append(allocator, ms);
                 pos = close + 1;
-            } else break; // [ti:...] etc — not a timestamp
+            } else break; // [ti:...] etc - not a timestamp
         }
         if (tags.items.len == 0) continue;
         const text_part = std.mem.trim(u8, line[pos..], " \t");

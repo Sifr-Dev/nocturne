@@ -120,7 +120,7 @@ pub fn build(b: *std.Build) void {
     test_step.dependOn(&run_playback.step);
     test_step.dependOn(&run_format.step);
 
-    // verify — bit-exact comparison of the decoder against ffmpeg on real files.
+    // verify - bit-exact comparison of the decoder against ffmpeg on real files.
     const verify = b.addExecutable(.{
         .name = "flac-verify",
         .root_module = b.createModule(.{

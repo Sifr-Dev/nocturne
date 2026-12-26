@@ -49,7 +49,7 @@ The target format is the constant `output_format.playback_format`. Because every
 
 A `.m3u` or `.m3u8` argument is parsed as text. Lines beginning with `#` are comments, except `#EXTINF:<seconds>,<title>` which supplies the display title. Blank lines are ignored. Absolute paths and strings containing `://` are kept as written; relative paths are joined to the playlist directory. The decoder still receives every entry, so a non-FLAC or unreachable entry fails at open time rather than being filtered.
 
-The first non-option argument selects the directory or playlist. `--render-wav OUT` switches to headless rendering. With no path, the library directory is `/tmp/opencode/nocturne-lib`.
+The first non-option argument selects the directory or playlist. `--render-wav OUT` switches to headless rendering. With no path, the library directory is `/tmp/nocturne-lib`.
 
 ### Decode and conversion
 

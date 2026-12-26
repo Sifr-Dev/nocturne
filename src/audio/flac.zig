@@ -2,7 +2,7 @@
 //! VORBIS_COMMENT; frame headers with CRC-8; subframes CONSTANT / VERBATIM /
 //! FIXED(0-4) / LPC(1-32) with Rice-partition residuals and wasted bits;
 //! left/side, right/side, mid/side decorrelation; frame CRC-16; STREAMINFO
-//! MD5 verification). No libraries — a plain MSB-first bit reader.
+//! MD5 verification). No libraries - a plain MSB-first bit reader.
 //!
 //! Supported: native FLAC only (RFC 9639), mono..8ch independent, 8/12/16/20/24
 //! bit depths, all defined sample-rate codes, rice and rice2 residual coding,
@@ -10,7 +10,7 @@
 //! real collection.
 //!
 //! Not supported (returns a specific error rather than guessing):
-//!   * Ogg-encapsulated FLAC (OggFLAC) — no `OggS` demuxer here.
+//!   * Ogg-encapsulated FLAC (OggFLAC) - no `OggS` demuxer here.
 //!   * Files whose STREAMINFO MD5 is unset (`md5_ok` is then false by
 //!     construction; per-frame CRC-16 still validates the decode).
 //!   * Non-FLAC payloads with a .flac extension return error.NotFlac.

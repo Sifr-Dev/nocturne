@@ -1,4 +1,4 @@
-//! nocturne — offline music player built on the Phantom framework.
+//! nocturne - offline music player built on the Phantom framework.
 //!
 //!   nocturne [library-dir] [--render-wav OUT.wav]
 //!
@@ -176,7 +176,7 @@ pub const App = struct {
 
     fn setNowPlaying(self: *App) void {
         if (self.cur) |c| {
-            const s = std.fmt.bufPrint(&self.now_playing, "{s} — {s}", .{ c.title, c.artist }) catch "playing";
+            const s = std.fmt.bufPrint(&self.now_playing, "{s} - {s}", .{ c.title, c.artist }) catch "playing";
             self.now_playing_len = s.len;
         }
     }
@@ -382,7 +382,7 @@ pub const App = struct {
 
         // ---- library column ----
         try u.panel(.{ .fixed = 400 }, .{ .grow = 1.0 }, 14, 6);
-        try u.label("nocturne — offline library", phantom.ui.COLOR_TEXT);
+        try u.label("nocturne - offline library", phantom.ui.COLOR_TEXT);
         var items: [512][]const u8 = undefined;
         const n_items = @min(self.tracks.len, 512);
         for (self.tracks[0..n_items], 0..) |t, i| items[i] = t.display;
@@ -459,7 +459,7 @@ pub const App = struct {
                     try u.label(text, if (hot) LYRIC_HOT else LYRIC_DIM);
                 }
             } else {
-                try u.label("(no synced lyrics — embed VORBIS LYRICS or ship a .lrc)", LYRIC_DIM);
+                try u.label("(no synced lyrics - embed VORBIS LYRICS or ship a .lrc)", LYRIC_DIM);
             }
         }
         u.endPanel();
@@ -497,7 +497,7 @@ pub fn main(init: std.process.Init.Minimal) !void {
     defer args.deinit(alloc);
     for (init.args.vector) |a| try args.append(alloc, std.mem.span(a));
 
-    var lib_dir: []const u8 = "/tmp/opencode/nocturne-lib";
+    var lib_dir: []const u8 = "/tmp/nocturne-lib";
     var render_out: ?[]const u8 = null;
     var i: usize = 1;
     while (i < args.items.len) : (i += 1) {

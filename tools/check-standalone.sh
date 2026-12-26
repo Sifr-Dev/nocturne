@@ -39,7 +39,7 @@ for bin in "$@"; do
 
     needed=$(readelf -d "$bin" 2>/dev/null | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p')
     if [ -z "$needed" ]; then
-        fail "no NEEDED entries found — is this a static binary?"
+        fail "no NEEDED entries found - is this a static binary?"
     fi
     for lib in $needed; do
         echo "   NEEDED $lib"
